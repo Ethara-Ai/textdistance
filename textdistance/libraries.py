@@ -21,7 +21,7 @@ class LibrariesManager:
     def register(self, alg: str, lib: LibraryBase) -> None:
         """Register new lib
         """
-        self.libs[alg].append(lib)
+        pass
 
     def optimize(self) -> None:
         """Sort algorithm implementations by speed.

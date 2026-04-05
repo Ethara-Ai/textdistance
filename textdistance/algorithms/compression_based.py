@@ -100,22 +100,7 @@ class ArithNCD(_NCDBase):
         """
         https://github.com/gw-c/arith/blob/master/arith.py
         """
-        sequences = self._get_counters(*sequences)
-        counts = self._sum_counters(*sequences)
-        if self.terminator is not None:
-            counts[self.terminator] = 1
-        total_letters = sum(counts.values())
-
-        prob_pairs = {}
-        cumulative_count = 0
-        for char, current_count in counts.most_common():
-            prob_pairs[char] = (
-                Fraction(cumulative_count, total_letters),
-                Fraction(current_count, total_letters),
-            )
-            cumulative_count += current_count
-        assert cumulative_count == total_letters
-        return prob_pairs
+        pass
 
     def _get_range(
         self,

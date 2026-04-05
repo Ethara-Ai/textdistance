@@ -109,24 +109,7 @@ class Levenshtein(_Base):
         source:
         https://github.com/jamesturk/jellyfish/blob/master/jellyfish/_jellyfish.py#L18
         """
-        rows = len(s1) + 1
-        cols = len(s2) + 1
-        prev = None
-        cur: Any
-        if numpy:
-            cur = numpy.arange(cols)
-        else:
-            cur = range(cols)
-
-        for r in range(1, rows):
-            prev, cur = cur, [r] + [0] * (cols - 1)
-            for c in range(1, cols):
-                deletion = prev[c] + 1
-                insertion = cur[c - 1] + 1
-                dist = self.test_func(s1[r - 1], s2[c - 1])
-                edit = prev[c - 1] + (not dist)
-                cur[c] = min(edit, deletion, insertion)
-        return int(cur[-1])
+        pass
 
     def __call__(self, s1: Sequence[T], s2: Sequence[T]) -> int:
         s1, s2 = self._get_sequences(s1, s2)
@@ -205,80 +188,13 @@ class DamerauLevenshtein(_Base):
     def _pure_python_unrestricted(self, s1: Sequence[T], s2: Sequence[T]) -> int:
         """https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance
         """
-        d: dict[tuple[int, int], int] = {}
-        da: dict[T, int] = {}
-
-        len1 = len(s1)
-        len2 = len(s2)
-
-        maxdist = len1 + len2
-        d[-1, -1] = maxdist
-
-        # matrix
-        for i in range(len(s1) + 1):
-            d[i, -1] = maxdist
-            d[i, 0] = i
-        for j in range(len(s2) + 1):
-            d[-1, j] = maxdist
-            d[0, j] = j
-
-        for i, cs1 in enumerate(s1, start=1):
-            db = 0
-            for j, cs2 in enumerate(s2, start=1):
-                i1 = da.get(cs2, 0)
-                j1 = db
-                if self.test_func(cs1, cs2):
-                    cost = 0
-                    db = j
-                else:
-                    cost = 1
-
-                d[i, j] = min(
-                    d[i - 1, j - 1] + cost,     # substitution
-                    d[i, j - 1] + 1,            # insertion
-                    d[i - 1, j] + 1,            # deletion
-                    d[i1 - 1, j1 - 1] + (i - i1) - 1 + (j - j1),  # transposition
-                )
-            da[cs1] = i
-
-        return d[len1, len2]
+        pass
 
     def _pure_python_restricted(self, s1: Sequence[T], s2: Sequence[T]) -> int:
         """
         https://www.guyrutenberg.com/2008/12/15/damerau-levenshtein-distance-in-python/
         """
-        d: dict[tuple[int, int], int] = {}
-
-        # matrix
-        for i in range(-1, len(s1) + 1):
-            d[i, -1] = i + 1
-        for j in range(-1, len(s2) + 1):
-            d[-1, j] = j + 1
-
-        for i, cs1 in enumerate(s1):
-            for j, cs2 in enumerate(s2):
-                cost = int(not self.test_func(cs1, cs2))
-                # ^ 0 if equal, 1 otherwise
-
-                d[i, j] = min(
-                    d[i - 1, j] + 1,            # deletion
-                    d[i, j - 1] + 1,            # insertion
-                    d[i - 1, j - 1] + cost,     # substitution
-                )
-
-                # transposition
-                if not i or not j:
-                    continue
-                if not self.test_func(cs1, s2[j - 1]):
-                    continue
-                if not self.test_func(s1[i - 1], cs2):
-                    continue
-                d[i, j] = min(
-                    d[i, j],
-                    d[i - 2, j - 2] + cost,
-                )
-
-        return d[len(s1) - 1, len(s2) - 1]
+        pass
 
     def __call__(self, s1: Sequence[T], s2: Sequence[T]) -> int:
         s1, s2 = self._get_sequences(s1, s2)
@@ -455,25 +371,17 @@ class NeedlemanWunsch(_BaseSimilarity):
     def distance(self, *sequences: Sequence[object]) -> float:
         """Get distance between sequences
         """
-        return -1 * self.similarity(*sequences)
+        pass
 
     def normalized_distance(self, *sequences: Sequence[object]) -> float:
         """Get distance from 0 to 1
         """
-        minimum = self.minimum(*sequences)
-        maximum = self.maximum(*sequences)
-        if maximum == 0:
-            return 0
-        return (self.distance(*sequences) - minimum) / (maximum - minimum)
+        pass
 
     def normalized_similarity(self, *sequences: Sequence[object]) -> float:
         """Get similarity from 0 to 1
         """
-        minimum = self.minimum(*sequences)
-        maximum = self.maximum(*sequences)
-        if maximum == 0:
-            return 1
-        return (self.similarity(*sequences) - minimum) / (maximum * 2)
+        pass
 
     def __call__(self, s1: Sequence[T], s2: Sequence[T]) -> float:
         if not numpy:
